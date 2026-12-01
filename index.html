@@ -1,0 +1,3245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anweisungen / Instructions — Bilangue 6ème</title>
+    <style>
+        /* =========================================================
+           1. VARIABLES & DESIGN TOKENS (Accessibilité Dys-friendly)
+        ========================================================== */
+        :root {
+            --base-size: 16px;
+            --bg-page: #f6f8fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            /* Code couleur pédagogique */
+            --de-color: #d97706;
+            --de-bg: #fef3c7;
+            --de-border: #fcd34d;
+            --de-dark: #92400e;
+
+            --en-color: #2563eb;
+            --en-bg: #dbeafe;
+            --en-border: #93c5fd;
+            --en-dark: #1e40af;
+
+            --primary: #3b5bdb;
+            --primary-hover: #2f49b8;
+            --primary-soft: #eef2ff;
+
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --success-border: #6ee7b7;
+            --success-dark: #065f46;
+
+            --error: #e11d48;
+            --error-bg: #fff1f2;
+            --error-border: #fda4af;
+            --error-dark: #9f1239;
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+            --font-sans: 'Segoe UI', Verdana, system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: var(--base-size);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            background-image: radial-gradient(circle at top right, #eef2ff 0%, transparent 45%),
+                              radial-gradient(circle at bottom left, #fef9c3 0%, transparent 40%);
+            color: var(--text-main);
+            line-height: 1.55;
+            letter-spacing: 0.01em;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, input {
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           2. EN-TÊTE FIXE (Sticky Header)
+        ========================================================== */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-light);
+            box-shadow: 0 1px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        .header-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0.65rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .app-title {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-title .flag-dot {
+            display: inline-block;
+            margin-right: 0.3rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.48rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 700;
+            transition: all 0.18s ease;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-main);
+        }
+
+        .btn-nav:hover {
+            background: var(--primary-soft);
+            border-color: #c7d2fe;
+            color: var(--primary);
+        }
+
+        .btn-nav.home-btn {
+            background: var(--primary-soft);
+            border-color: #c7d2fe;
+            color: var(--primary);
+        }
+
+        .btn-nav.memo-btn {
+            background: var(--de-bg);
+            border-color: var(--de-border);
+            color: var(--de-dark);
+        }
+
+        .btn-nav.memo-btn:hover {
+            background: #fde68a;
+        }
+
+        .font-controls {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+        }
+
+        .font-btn {
+            padding: 0.32rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+
+        .font-btn:hover {
+            background: #ffffff;
+            color: var(--primary);
+        }
+
+        /* =========================================================
+           3. CONTENEUR PRINCIPAL & ANIMATIONS
+        ========================================================== */
+        .main-container {
+            flex: 1;
+            width: 100%;
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 2.5rem;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-up {
+            animation: fadeUp 0.28s ease-out forwards;
+        }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake {
+            animation: shakeX 0.35s ease-in-out;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Badges de langues */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+        }
+
+        .badge-de {
+            background: var(--de-bg);
+            color: var(--de-dark);
+            border: 1px solid var(--de-border);
+        }
+
+        .badge-en {
+            background: var(--en-bg);
+            color: var(--en-dark);
+            border: 1px solid var(--en-border);
+        }
+
+        .badge-fr {
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border-light);
+        }
+
+        .badge-success {
+            background: var(--success-bg);
+            color: var(--success-dark);
+            border: 1px solid var(--success-border);
+        }
+
+        .badge-primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+        }
+
+        /* =========================================================
+           4. TABLEAU DE BORD (ACCUEIL)
+        ========================================================== */
+        .hero-card {
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-text h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0.45rem 0 0.35rem;
+            line-height: 1.25;
+        }
+
+        .hero-text p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            max-width: 580px;
+        }
+
+        .hero-memo-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            padding: 0.85rem 1.25rem;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .hero-memo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.32);
+        }
+
+        /* Jauge globale de maîtrise */
+        .mastery-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.1rem;
+        }
+
+        .mastery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 0.45rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 11px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--success) 100%);
+            border-radius: 999px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Grille des 6 niveaux */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+
+        .level-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+            padding: 1.3rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .level-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .level-card.mastered {
+            border-color: var(--success-border);
+        }
+
+        .level-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+            gap: 0.5rem;
+        }
+
+        .level-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+            background: var(--primary-soft);
+        }
+
+        .level-step {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .level-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
+        }
+
+        .level-desc {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .level-footer {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .level-cta {
+            color: var(--primary);
+        }
+
+        .home-footer-bar {
+            margin-top: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .btn-reset-link {
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 0.4rem 0.75rem;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-reset-link:hover {
+            background: var(--error-bg);
+            color: var(--error);
+        }
+
+        /* =========================================================
+           5. ZONE DE JEU ACTIVE
+        ========================================================== */
+        .game-shell {
+            max-width: 740px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .game-topbar {
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .game-topbar-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .game-heading h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .game-heading p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .hud-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .hud-pill {
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .retry-banner {
+            background: #fffbeb;
+            border: 1.5px solid #fcd34d;
+            color: #92400e;
+            border-radius: var(--radius-sm);
+            padding: 0.6rem 0.9rem;
+            font-size: 0.86rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            text-align: center;
+        }
+
+        /* Sélecteurs de modes (Niveaux 4, 5, 6) */
+        .mode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-pill {
+            padding: 0.48rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1.5px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .mode-pill:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .mode-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(59, 91, 219, 0.25);
+        }
+
+        .mode-toggle-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.8rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .mode-toggle-label input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Carte centrale de question */
+        .stage-card {
+            padding: 1.5rem;
+        }
+
+        .prompt-box {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .prompt-instruction {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Conteneur de pictogramme SVG */
+        .picto-frame {
+            width: 180px;
+            height: 135px;
+            background: #ffffff;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem;
+            box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+
+        .picto-frame svg,
+        .picto-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .word-banner {
+            padding: 1.15rem 1.8rem;
+            border-radius: var(--radius-md);
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            border: 2px solid;
+            min-width: min(100%, 290px);
+        }
+
+        .word-banner.de {
+            background: #fffbeb;
+            border-color: var(--de-border);
+            color: var(--de-dark);
+        }
+
+        .word-banner.en {
+            background: #eff6ff;
+            border-color: var(--en-border);
+            color: var(--en-dark);
+        }
+
+        /* Boutons Audio */
+        .audio-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+        }
+
+        .btn-audio {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.68rem 1.2rem;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: all 0.15s ease;
+        }
+
+        .btn-audio.normal {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(59, 91, 219, 0.22);
+        }
+
+        .btn-audio.normal:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-audio.slow {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1.5px solid #c7d2fe;
+        }
+
+        .btn-audio.slow:hover {
+            background: #e0e7ff;
+        }
+
+        /* Grilles de choix (Images ou Mots) */
+        .choices-grid-picto {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.9rem;
+        }
+
+        .choice-picto-btn {
+            background: #ffffff;
+            border: 2.5px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 138px;
+            transition: all 0.16s ease;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+        }
+
+        .choice-picto-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f8faff;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .choice-picto-btn svg,
+        .choice-picto-btn img {
+            width: 100%;
+            max-width: 150px;
+            height: 106px;
+            object-fit: contain;
+        }
+
+        .choices-grid-text {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .choice-text-btn {
+            background: #ffffff;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.1rem;
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .choice-text-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .choice-correct {
+            background: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: var(--success-dark) !important;
+        }
+
+        .choice-wrong {
+            background: var(--error-bg) !important;
+            border-color: var(--error) !important;
+            color: var(--error-dark) !important;
+        }
+
+        /* =========================================================
+           6. COMPOSANTS SPÉCIFIQUES (Perroquet, Orthographe, Exam)
+        ========================================================== */
+        .phonetic-box {
+            background: #fffbeb;
+            border: 1.5px solid var(--de-border);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+            color: var(--de-dark);
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .btn-primary-lg {
+            width: 100%;
+            padding: 0.9rem 1.3rem;
+            border-radius: var(--radius-md);
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1rem;
+            box-shadow: 0 4px 12px rgba(59, 91, 219, 0.22);
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary-lg:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary-lg {
+            width: 100%;
+            padding: 0.85rem 1.2rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1.5px solid var(--border-strong);
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn-secondary-lg:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .self-assess-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .btn-assess-ok {
+            padding: 0.95rem 1rem;
+            border-radius: var(--radius-md);
+            background: var(--success);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: all 0.15s ease;
+        }
+
+        .btn-assess-ok:hover {
+            background: #059669;
+        }
+
+        .btn-assess-retry {
+            padding: 0.95rem 1rem;
+            border-radius: var(--radius-md);
+            background: var(--error-bg);
+            color: var(--error-dark);
+            border: 2px solid var(--error-border);
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: all 0.15s ease;
+        }
+
+        .btn-assess-retry:hover {
+            background: #ffe4e6;
+        }
+
+        /* Lettres pièges (Niveau 5A) */
+        .blank-display {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15rem;
+            padding: 1.15rem 1rem;
+            background: #f8fafc;
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius-md);
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .blank-input {
+            width: 5.2rem;
+            text-align: center;
+            font-size: 1.65rem;
+            font-weight: 800;
+            padding: 0.2rem 0.35rem;
+            border: 2.5px solid var(--primary);
+            border-radius: 10px;
+            background: #ffffff;
+            color: var(--primary);
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .blank-input:focus {
+            box-shadow: 0 0 0 4px rgba(59, 91, 219, 0.16);
+        }
+
+        /* Barre caractères spéciaux allemands */
+        .umlaut-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            margin: 0.85rem 0;
+        }
+
+        .umlaut-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-right: 0.25rem;
+        }
+
+        .umlaut-btn {
+            min-width: 42px;
+            height: 42px;
+            padding: 0 0.5rem;
+            border-radius: 10px;
+            background: var(--de-bg);
+            border: 1.5px solid var(--de-border);
+            color: var(--de-dark);
+            font-weight: 800;
+            font-size: 1.05rem;
+            transition: all 0.12s ease;
+        }
+
+        .umlaut-btn:hover {
+            background: #fde68a;
+            transform: translateY(-1px);
+        }
+
+        /* Puzzle de syllabes (Niveau 5B) */
+        .puzzle-dropzone {
+            min-height: 68px;
+            padding: 0.75rem;
+            border-radius: var(--radius-md);
+            background: var(--primary-soft);
+            border: 2px dashed #a5b4fc;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .puzzle-bank {
+            min-height: 54px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+        }
+
+        .tile-btn {
+            padding: 0.6rem 1.05rem;
+            border-radius: 12px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            transition: all 0.14s ease;
+        }
+
+        .tile-btn.bank {
+            background: #ffffff;
+            border: 2px solid var(--border-strong);
+            color: var(--text-main);
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05);
+        }
+
+        .tile-btn.bank:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .tile-btn.placed {
+            background: var(--primary);
+            color: #ffffff;
+            border: 2px solid var(--primary);
+            box-shadow: 0 2px 6px rgba(59, 91, 219, 0.25);
+        }
+
+        .tile-btn.placed:hover {
+            background: var(--primary-hover);
+        }
+
+        .tile-btn.particle-gap {
+            margin-left: 0.55rem;
+        }
+
+        /* Champs texte Niveau 6 (Contrôle Blanc) */
+        .exam-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+
+        .field-group {
+            text-align: left;
+        }
+
+        .field-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 0.82rem 1rem;
+            border-radius: 14px;
+            border: 2px solid var(--border-strong);
+            background: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: center;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .text-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(59, 91, 219, 0.14);
+        }
+
+        /* Zone de feedback */
+        .feedback-section {
+            margin-top: 1.25rem;
+            padding-top: 1.15rem;
+            border-top: 1.5px solid var(--border-light);
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .feedback-banner {
+            padding: 1rem 1.15rem;
+            border-radius: var(--radius-md);
+            border: 1.5px solid;
+            font-size: 0.94rem;
+        }
+
+        .feedback-banner.ok {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-dark);
+        }
+
+        .feedback-banner.ko {
+            background: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-dark);
+        }
+
+        .feedback-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .feedback-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.45rem;
+        }
+
+        /* =========================================================
+           7. ÉCRAN DE RÉSULTATS & RAPPORT DE CONTRÔLE BLANC
+        ========================================================== */
+        .results-card {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+        .results-emoji {
+            font-size: 3.6rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .score-showcase {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.2rem 0;
+            padding: 1.1rem 1.5rem;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+        }
+
+        .score-metric {
+            padding: 0 0.75rem;
+        }
+
+        .score-metric .label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .score-metric .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .score-divider {
+            width: 1px;
+            height: 44px;
+            background: var(--border-strong);
+        }
+
+        .results-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-top: 1.4rem;
+        }
+
+        .results-actions > button {
+            flex: 1 1 200px;
+            max-width: 280px;
+        }
+
+        /* Tableau bilan Contrôle Blanc */
+        .report-table-wrap {
+            margin-top: 1.5rem;
+            text-align: left;
+            overflow-x: auto;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            background: #ffffff;
+        }
+
+        .report-table th {
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.74rem;
+            letter-spacing: 0.04em;
+            padding: 0.7rem 0.75rem;
+            border-bottom: 1.5px solid var(--border-light);
+        }
+
+        .report-table td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        .report-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mini-svg-cell {
+            width: 68px;
+        }
+
+        .mini-svg-cell svg,
+        .mini-svg-cell img {
+            width: 58px;
+            height: 44px;
+            display: block;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 2px;
+        }
+
+        .ans-ok {
+            color: var(--success-dark);
+            font-weight: 800;
+        }
+
+        .ans-ko {
+            color: var(--error-dark);
+            font-weight: 700;
+            text-decoration: line-through;
+        }
+
+        /* =========================================================
+           8. MODALES (FICHE MÉMO INTERACTIVE & CONFIRMATION RESET)
+        ========================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(15, 23, 42, 0.52);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .modal-dialog {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+            width: 100%;
+            max-width: 920px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-dialog.small {
+            max-width: 420px;
+            padding: 1.5rem;
+        }
+
+        .modal-header {
+            padding: 1rem 1.35rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background: #ffffff;
+        }
+
+        .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .modal-close-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close-btn:hover {
+            background: var(--error-bg);
+            color: var(--error);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+            overflow-y: auto;
+            background: var(--bg-page);
+        }
+
+        /* Grille 4x3 fidèle à la fiche de classe */
+        .memo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.9rem;
+        }
+
+        .memo-item {
+            background: #ffffff;
+            border: 1.5px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.55rem;
+            text-align: center;
+        }
+
+        .memo-picto {
+            width: 120px;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .memo-picto svg,
+        .memo-picto img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .memo-audio-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            width: 100%;
+        }
+
+        .memo-speak-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            padding: 0.42rem 0.65rem;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            transition: transform 0.12s ease;
+        }
+
+        .memo-speak-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .memo-speak-btn.de {
+            background: var(--de-bg);
+            color: var(--de-dark);
+            border: 1px solid var(--de-border);
+        }
+
+        .memo-speak-btn.en {
+            background: var(--en-bg);
+            color: var(--en-dark);
+            border: 1px solid var(--en-border);
+        }
+
+        .memo-fr {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .memo-tip {
+            font-size: 0.74rem;
+            color: #475569;
+            background: var(--bg-subtle);
+            border-radius: 8px;
+            padding: 0.35rem 0.5rem;
+            width: 100%;
+            line-height: 1.35;
+        }
+
+        /* =========================================================
+           9. RESPONSIVE MOBILE & TABLETTE
+        ========================================================== */
+        @media (max-width: 720px) {
+            .memo-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .hero-card {
+                padding: 1.25rem;
+            }
+            .stage-card {
+                padding: 1.1rem;
+            }
+            .choices-grid-text {
+                grid-template-columns: 1fr;
+            }
+            .self-assess-grid {
+                grid-template-columns: 1fr;
+            }
+            .word-banner {
+                font-size: 1.55rem;
+                padding: 0.9rem 1.2rem;
+            }
+            .score-divider {
+                display: none;
+            }
+        }
+
+        @media (max-width: 460px) {
+            .memo-grid {
+                grid-template-columns: 1fr;
+            }
+            .app-title {
+                font-size: 0.9rem;
+            }
+            .choice-picto-btn {
+                min-height: 118px;
+                padding: 0.5rem;
+            }
+            .choice-picto-btn svg {
+                height: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =========================================================
+         EN-TÊTE FIXE
+    ========================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="header-left">
+                <button id="btn-home" class="btn-nav home-btn hidden" onclick="goHome()" aria-label="Retour à l'accueil">
+                    <span>🏠</span>
+                    <span>Accueil</span>
+                </button>
+                <div class="app-title">
+                    <span class="flag-dot" aria-hidden="true">🇩🇪🇬🇧</span>Anweisungen / Instructions • 6ème Bilangue
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn-nav memo-btn" onclick="openMemoModal()" aria-label="Ouvrir la fiche mémo">
+                    <span>📖</span>
+                    <span>Fiche Mémo</span>
+                </button>
+                <div class="font-controls" role="group" aria-label="Ajuster la taille du texte">
+                    <button class="font-btn" onclick="adjustFontSize(-1)" title="Réduire la taille du texte">A-</button>
+                    <button class="font-btn" onclick="adjustFontSize(1)" title="Agrandir la taille du texte">A+</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         CONTENU PRINCIPAL
+    ========================================================== -->
+    <main class="main-container">
+
+        <!-- ÉCRAN ACCUEIL -->
+        <section id="view-home" class="fade-up">
+            <div class="card hero-card">
+                <div class="hero-top">
+                    <div class="hero-text">
+                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                            <span class="badge badge-de">🇩🇪 Deutsch</span>
+                            <span class="badge badge-en">🇬🇧 English</span>
+                            <span class="badge badge-primary">12 consignes de la fiche</span>
+                        </div>
+                        <h1>Hallo &amp; Hello Tymofii ! 👋</h1>
+                        <p>
+                            Prêt pour ton évaluation bilangue ? Entraîne-toi étape par étape sur les <strong>12 consignes</strong> exactes de ta feuille de classe : d'abord à l'oreille, puis à l'oral, en lecture, en traduction bilangue, en orthographe… jusqu'au <strong>Contrôle Blanc</strong> !
+                        </p>
+                    </div>
+                    <button class="hero-memo-btn" onclick="openMemoModal()">
+                        <span>📖</span>
+                        <span>Ma Fiche Interactive (12 consignes)</span>
+                    </button>
+                </div>
+
+                <!-- Jauge de maîtrise globale -->
+                <div class="mastery-box">
+                    <div class="mastery-header">
+                        <span>Progression globale vers l'évaluation</span>
+                        <span id="global-mastery-text" style="color: var(--primary);">0 / 6 niveaux maîtrisés</span>
+                    </div>
+                    <div class="progress-track">
+                        <div id="global-mastery-bar" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grille des 6 niveaux -->
+            <div id="levels-grid" class="levels-grid"></div>
+
+            <!-- Pied de page discret -->
+            <div class="home-footer-bar">
+                <span>💡 Astuce : un niveau est marqué <strong>Maîtrisé ✓</strong> dès 80 % de réussite au 1er essai.</span>
+                <button class="btn-reset-link" onclick="openResetModal()">🗑️ Réinitialiser les scores</button>
+            </div>
+        </section>
+
+        <!-- ÉCRAN JEU ACTIF -->
+        <section id="view-game" class="game-shell hidden fade-up">
+            <!-- Bandeau supérieur du niveau -->
+            <div class="card game-topbar">
+                <div class="game-topbar-row">
+                    <div class="game-heading">
+                        <h2 id="game-title">Niveau</h2>
+                        <p id="game-subtitle">Description</p>
+                    </div>
+                    <div class="hud-pills">
+                        <span id="hud-progress" class="hud-pill badge-primary">1 / 12</span>
+                        <span id="hud-score" class="hud-pill badge-success">Score : 0</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div id="game-progress-bar" class="progress-fill" style="width: 0%;"></div>
+                </div>
+                <div id="retry-banner" class="retry-banner hidden">
+                    <span>🔄</span>
+                    <span>Rattrapage des erreurs — On reprend uniquement les consignes manquées jusqu'à les maîtriser !</span>
+                </div>
+            </div>
+
+            <!-- Barre d'options spécifique aux niveaux 4, 5, 6 -->
+            <div id="game-mode-bar" class="mode-bar hidden"></div>
+
+            <!-- Carte principale de question -->
+            <div class="card stage-card">
+                <div id="game-stage"></div>
+
+                <!-- Zone de feedback & bouton Suivant -->
+                <div id="feedback-section" class="feedback-section hidden fade-up">
+                    <div id="feedback-banner" class="feedback-banner"></div>
+                    <button id="btn-next" class="btn-primary-lg" onclick="nextQuestion()">
+                        <span>Question suivante</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ÉCRAN RÉSULTATS -->
+        <section id="view-results" class="card results-card hidden fade-up">
+            <div id="results-emoji" class="results-emoji">🎉</div>
+            <h2 id="results-title" style="font-size:1.6rem; font-weight:800;">Niveau terminé !</h2>
+            <p id="results-subtitle" style="color:var(--text-muted); font-size:0.92rem; margin-top:0.25rem;"></p>
+
+            <div class="score-showcase">
+                <div class="score-metric">
+                    <div class="label">Score 1er essai</div>
+                    <div id="results-fraction" class="value">12 / 12</div>
+                </div>
+                <div class="score-divider"></div>
+                <div class="score-metric">
+                    <div class="label">Réussite</div>
+                    <div id="results-percent" class="value">100 %</div>
+                </div>
+                <div id="results-grade-divider" class="score-divider hidden"></div>
+                <div id="results-grade-box" class="score-metric hidden">
+                    <div class="label">Note équivalente</div>
+                    <div id="results-grade20" class="value" style="color: var(--success-dark);">20 / 20</div>
+                </div>
+            </div>
+
+            <div id="results-mastery-pill" style="margin-bottom:0.75rem;"></div>
+            <p id="results-comment" style="font-weight:600; color:var(--text-main); max-width:520px; margin:0 auto;"></p>
+
+            <!-- Boutons d'action -->
+            <div id="results-actions" class="results-actions"></div>
+
+            <!-- Tableau récapitulatif (Niveau 6 Contrôle Blanc) -->
+            <div id="exam-report-container" class="hidden"></div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         MODALE 1 : FICHE MÉMO INTERACTIVE (GRILLE 4x3)
+    ========================================================== -->
+    <div id="memo-modal" class="modal-backdrop hidden" onclick="if(event.target === this) closeMemoModal()">
+        <div class="modal-dialog fade-up" role="dialog" aria-modal="true" aria-labelledby="memo-modal-title">
+            <div class="modal-header">
+                <div>
+                    <h3 id="memo-modal-title">📖 Ma Fiche Interactive — Anweisungen / Instructions</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted);">Clique sur un bouton 🇩🇪 ou 🇬🇧 pour écouter la prononciation.</p>
+                </div>
+                <button class="modal-close-btn" onclick="closeMemoModal()" aria-label="Fermer">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="memo-grid" class="memo-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODALE 2 : CONFIRMATION DE RÉINITIALISATION
+    ========================================================== -->
+    <div id="reset-modal" class="modal-backdrop hidden" onclick="if(event.target === this) closeResetModal()">
+        <div class="modal-dialog small fade-up" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+            <h3 id="reset-modal-title" style="font-size:1.15rem; font-weight:800; margin-bottom:0.5rem;">Réinitialiser les scores ?</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.25rem;">
+                Tous les meilleurs scores et badges « Maîtrisé ✓ » de Tymofii seront remis à zéro sur cet appareil.
+            </p>
+            <div style="display:flex; gap:0.65rem;">
+                <button class="btn-secondary-lg" onclick="closeResetModal()">Annuler</button>
+                <button class="btn-primary-lg" style="background:var(--error);" onclick="confirmResetScores()">Effacer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         LOGIQUE JAVASCRIPT (100% AUTONOME / VANILLA JS)
+    ========================================================== -->
+    <script>
+        /* =========================================================
+           1. DONNÉES STRICTES DES 12 CONSIGNES DE LA FICHE
+              (Support optionnel customImg: 'images/xxx.jpg')
+        ========================================================== */
+        const INSTRUCTIONS = [
+            {
+                id: 'write',
+                de: 'Schreibe',
+                acceptedDe: ['schreibe', 'schreib'],
+                en: 'Copy / Write',
+                acceptedEn: ['copy / write', 'copy/write', 'write', 'copy'],
+                fr: 'Écris / Copie',
+                phoneticTip: '« sch » = ch, « ei » = aï',
+                blanks: { before: 'Schr', answer: 'ei', after: 'be', hint: 'Son [aï] en allemand' },
+                tiles: ['Schr', 'ei', 'be'],
+                customImg: ''
+            },
+            {
+                id: 'listen',
+                de: 'Hör zu',
+                acceptedDe: ['hör zu', 'höre zu'],
+                en: 'Listen',
+                acceptedEn: ['listen'],
+                fr: 'Écoute',
+                phoneticTip: '« ö » = eu (lèvres arrondies), particule séparable « zu »',
+                blanks: { before: 'H', answer: 'ö', after: 'r zu', hint: 'Umlaut sur le o + particule zu' },
+                tiles: ['Hör', 'zu'],
+                customImg: ''
+            },
+            {
+                id: 'look',
+                de: 'Schau',
+                acceptedDe: ['schau', 'schaue', 'schau an'],
+                en: 'Look (at)',
+                acceptedEn: ['look (at)', 'look at', 'look'],
+                fr: 'Regarde',
+                phoneticTip: '« sch » = ch, « au » = aou',
+                blanks: { before: 'Sch', answer: 'au', after: '', hint: 'Son [aou] comme dans « auf »' },
+                tiles: ['Sch', 'au'],
+                customImg: ''
+            },
+            {
+                id: 'find',
+                de: 'Finde',
+                displayDe: 'Find / Finde',
+                acceptedDe: ['find', 'finde'],
+                en: 'Find',
+                acceptedEn: ['find'],
+                fr: 'Trouve',
+                phoneticTip: 'Presque identique à l\'anglais ! « i » court [i]',
+                blanks: { before: 'F', answer: 'ind', after: 'e', hint: 'Mot transparent avec l\'anglais' },
+                tiles: ['Fin', 'de'],
+                customImg: ''
+            },
+            {
+                id: 'match',
+                de: 'Verbinde',
+                acceptedDe: ['verbinde', 'verbind'],
+                en: 'Match',
+                acceptedEn: ['match'],
+                fr: 'Relie',
+                phoneticTip: '« V » allemand se prononce [f] (« Ferbinde »)',
+                blanks: { before: '', answer: 'V', after: 'erbinde', hint: 'Le son [f] s\'écrit souvent V en allemand' },
+                tiles: ['Ver', 'bin', 'de'],
+                customImg: ''
+            },
+            {
+                id: 'read',
+                de: 'Lies',
+                acceptedDe: ['lies'],
+                en: 'Read',
+                acceptedEn: ['read'],
+                fr: 'Lis',
+                phoneticTip: '« ie » = i long [i:] (attention à ne pas confondre avec « ei » !)',
+                blanks: { before: 'L', answer: 'ie', after: 's', hint: 'Son [i:] long = i avant e' },
+                tiles: ['L', 'ie', 's'],
+                customImg: ''
+            },
+            {
+                id: 'stick',
+                de: 'Klebe auf',
+                acceptedDe: ['klebe auf', 'kleb auf'],
+                en: 'Stick',
+                acceptedEn: ['stick'],
+                fr: 'Colle',
+                phoneticTip: 'Particule séparable « auf » à la fin',
+                blanks: { before: 'Klebe ', answer: 'auf', after: '', hint: 'Particule séparable en 2e mot' },
+                tiles: ['Kle', 'be', 'auf'],
+                customImg: ''
+            },
+            {
+                id: 'highlight',
+                de: 'Markiere',
+                acceptedDe: ['markiere', 'markier'],
+                en: 'Highlight',
+                acceptedEn: ['highlight'],
+                fr: 'Surligne',
+                phoneticTip: '« k » (pas « qu ») et « ie » = i long [i:]',
+                blanks: { before: 'Mar', answer: 'kie', after: 're', hint: 'Un « k » suivi du son [i:] long (ie)' },
+                tiles: ['Mar', 'kie', 're'],
+                customImg: ''
+            },
+            {
+                id: 'number',
+                de: 'Nummeriere',
+                acceptedDe: ['nummeriere', 'nummerier'],
+                en: 'Number',
+                acceptedEn: ['number'],
+                fr: 'Numérote',
+                phoneticTip: 'Attention au double « m » (Nummeriere) et au « ie » long !',
+                blanks: { before: 'Nu', answer: 'mm', after: 'eriere', hint: 'Piège ! Deux « m » en allemand' },
+                tiles: ['Num', 'me', 'rie', 're'],
+                customImg: ''
+            },
+            {
+                id: 'tick',
+                de: 'Kreuze an',
+                acceptedDe: ['kreuze an', 'kreuz an'],
+                en: 'Tick',
+                acceptedEn: ['tick'],
+                fr: 'Coche',
+                phoneticTip: '« eu » = oï [ɔʏ], « z » = ts, particule séparable « an »',
+                blanks: { before: 'Kr', answer: 'eu', after: 'ze an', hint: 'Son [oï] = e + u' },
+                tiles: ['Kreu', 'ze', 'an'],
+                customImg: ''
+            },
+            {
+                id: 'underline',
+                de: 'Unterstreiche',
+                acceptedDe: ['unterstreiche', 'unterstreich'],
+                en: 'Underline',
+                acceptedEn: ['underline'],
+                fr: 'Souligne',
+                phoneticTip: '« unter » (sous) + « streiche » (« ei » = aï, « ch » doux)',
+                blanks: { before: 'Unterstr', answer: 'ei', after: 'che', hint: 'Son [aï] = e avant i' },
+                tiles: ['Un', 'ter', 'strei', 'che'],
+                customImg: ''
+            },
+            {
+                id: 'complete',
+                de: 'Ergänze',
+                acceptedDe: ['ergänze', 'ergänz'],
+                en: 'Complete',
+                acceptedEn: ['complete'],
+                fr: 'Complète',
+                phoneticTip: '« ä » = è ouvert, « z » = ts',
+                blanks: { before: 'Erg', answer: 'ä', after: 'nze', hint: 'Umlaut sur le a (ä)' },
+                tiles: ['Er', 'gän', 'ze'],
+                customImg: ''
+            }
+        ];
+
+        const LEVELS_META = [
+            {
+                id: 1,
+                step: 'Étape 1 • Compréhension orale',
+                title: "L'Oreille en classe",
+                icon: '👂',
+                desc: 'Écoute la consigne en allemand sans la lire et clique sur le bon pictogramme de ta fiche.'
+            },
+            {
+                id: 2,
+                step: 'Étape 2 • Oral & Prononciation',
+                title: 'Le Perroquet',
+                icon: '🦜',
+                desc: 'Écoute, répète à voix haute, puis révèle l\'orthographe et l\'astuce phonétique.'
+            },
+            {
+                id: 3,
+                step: 'Étape 3 • Compréhension écrite',
+                title: "L'Œil du Prof",
+                icon: '👁️',
+                desc: 'Lis la consigne en allemand comme sur une feuille d\'évaluation et choisis l\'image.'
+            },
+            {
+                id: 4,
+                step: 'Étape 4 • Spécial Bilangue',
+                title: 'Pont Bilangue DE ↔ EN',
+                icon: '🌉',
+                desc: 'Passe de l\'anglais à l\'allemand (ou l\'inverse !) pour relier tes deux langues.'
+            },
+            {
+                id: 5,
+                step: 'Étape 5 • Orthographe & Particules',
+                title: 'Atelier Orthographe',
+                icon: '🧩',
+                desc: 'Déjoue les pièges (ä, ö, ei, ie, mm) ou reconstruis chaque mot en puzzle de syllabes.'
+            },
+            {
+                id: 6,
+                step: 'Étape 6 • Simulation d\'évaluation',
+                title: 'Contrôle Blanc : La Fiche Vierge !',
+                icon: '📝',
+                desc: 'Les 12 images défilent comme au vrai contrôle : écris en allemand (ou en mode bilangue) et obtiens ta note /20 !'
+            }
+        ];
+
+        const SEPARABLE_PARTICLES = new Set(['zu', 'auf', 'an']);
+        const STORAGE_KEY = 'tymofii_anweisungen_bilangue_v1';
+
+        /* =========================================================
+           2. PICTOGRAMMES SVG FIDÈLES À LA FICHE DE CLASSE
+        ========================================================== */
+        const PICTO_SVGS = {
+            // Carnet à spirales gris + crayon bleu en diagonale bas-droite
+            write: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Schreibe / Copy Write">
+                    <!-- Carnet -->
+                    <rect x="36" y="13" width="44" height="62" rx="6" fill="#ffffff" stroke="#475569" stroke-width="3.5"/>
+                    <!-- Anneaux de spirale à gauche -->
+                    <line x1="29" y1="25" x2="41" y2="25" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="29" y1="36" x2="41" y2="36" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="29" y1="47" x2="41" y2="47" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="29" y1="58" x2="41" y2="58" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+                    <!-- Lignes discrètes sur la page -->
+                    <line x1="46" y1="28" x2="70" y2="28" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="46" y1="38" x2="64" y2="38" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Crayon bleu diagonal bas-droite -->
+                    <g transform="translate(74, 48) rotate(40)">
+                        <rect x="-7" y="-22" width="14" height="36" rx="2" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.8"/>
+                        <rect x="-7" y="-22" width="14" height="7" rx="1.5" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.5"/>
+                        <polygon points="-7,14 7,14 0,26" fill="#fde68a" stroke="#475569" stroke-width="1.6" stroke-linejoin="round"/>
+                        <polygon points="-2.5,21 2.5,21 0,26" fill="#1e293b"/>
+                    </g>
+                </svg>`,
+
+            // Oreille humaine noire épurée tournée vers la droite
+            listen: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Hör zu / Listen">
+                    <path d="M46 31 C46 15, 72 13, 76 30 C79 44, 67 52, 63 63 C60 72, 51 77, 45 73 C41 70, 42 64, 46 62"
+                          fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M54 33 C55 24, 67 24, 67 34 C67 42, 59 45, 57 52 C56 56, 52 57, 50 53"
+                          fill="none" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M51 44 C55 44, 58 47, 56 51"
+                          fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>`,
+
+            // Œil noir épuré avec iris foncé et reflet blanc
+            look: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Schau / Look at">
+                    <path d="M16 45 C30 22, 90 22, 104 45 C90 68, 30 68, 16 45 Z"
+                          fill="#ffffff" stroke="#1e293b" stroke-width="4.8" stroke-linejoin="round"/>
+                    <circle cx="60" cy="45" r="16" fill="#1e293b"/>
+                    <circle cx="60" cy="45" r="10.5" fill="#ffffff"/>
+                    <circle cx="60" cy="45" r="6.8" fill="#1e293b"/>
+                    <circle cx="64" cy="41" r="2.8" fill="#ffffff"/>
+                </svg>`,
+
+            // Loupe noire inclinée manche vers bas-droite
+            find: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Find / Finde">
+                    <line x1="69" y1="53" x2="93" y2="76" stroke="#1e293b" stroke-width="8.5" stroke-linecap="round"/>
+                    <circle cx="51" cy="36" r="22" fill="#f8fafc" stroke="#1e293b" stroke-width="5"/>
+                    <path d="M39 29 A14 14 0 0 1 51 22" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`,
+
+            // Deux cercles vert olive reliés par une fine flèche bleue vers la droite
+            match: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Verbinde / Match">
+                    <circle cx="24" cy="45" r="11" fill="#84a94c"/>
+                    <circle cx="96" cy="45" r="11" fill="#84a94c"/>
+                    <line x1="38" y1="45" x2="78" y2="45" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round"/>
+                    <polygon points="75,39.5 84,45 75,50.5" fill="#3b82f6"/>
+                </svg>`,
+
+            // Deux mains cartoon à manches bleues tenant une feuille/livre blanc ouvert
+            read: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Lies / Read">
+                    <!-- Feuille/livre ouvert -->
+                    <path d="M34 14 L60 19 L86 14 L86 58 L60 63 L34 58 Z" fill="#fefce8" stroke="#cbd5e1" stroke-width="2" stroke-linejoin="round"/>
+                    <line x1="60" y1="19" x2="60" y2="63" stroke="#e2e8f0" stroke-width="2"/>
+                    <!-- Main gauche + manche bleue -->
+                    <path d="M24 80 L34 62 L44 67 L35 83 Z" fill="#2563eb"/>
+                    <path d="M34 62 C36 53, 44 50, 48 54 C52 58, 48 66, 42 67 Z" fill="#f1b48c" stroke="#d99268" stroke-width="1.2"/>
+                    <ellipse cx="47" cy="56" rx="4.2" ry="2.6" transform="rotate(-25 47 56)" fill="#f1b48c" stroke="#d99268" stroke-width="1"/>
+                    <!-- Main droite + manche bleue -->
+                    <path d="M96 80 L86 62 L76 67 L85 83 Z" fill="#2563eb"/>
+                    <path d="M86 62 C84 53, 76 50, 72 54 C68 58, 72 66, 78 67 Z" fill="#f1b48c" stroke="#d99268" stroke-width="1.2"/>
+                    <ellipse cx="73" cy="56" rx="4.2" ry="2.6" transform="rotate(25 73 56)" fill="#f1b48c" stroke="#d99268" stroke-width="1"/>
+                </svg>`,
+
+            // Bâton de colle jaune style UHU incliné sur une feuille blanche sur table chaude
+            stick: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Klebe auf / Stick">
+                    <!-- Fond surface chaude façon photo -->
+                    <rect x="14" y="8" width="92" height="74" rx="6" fill="#d6c5ae"/>
+                    <!-- Feuille blanche posée en perspective -->
+                    <polygon points="22,76 34,36 96,42 100,76" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <!-- Ombre sous le tube -->
+                    <ellipse cx="62" cy="60" rx="11" ry="4" fill="#e2e8f0"/>
+                    <!-- Tube UHU jaune incliné -->
+                    <g transform="translate(56, 36) rotate(-22)">
+                        <!-- Bout de colle blanche -->
+                        <rect x="-5.5" y="18" width="11" height="8" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+                        <!-- Corps jaune -->
+                        <rect x="-9" y="-22" width="18" height="42" rx="3" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"/>
+                        <!-- Bande noire + texte UHU -->
+                        <rect x="-9" y="-10" width="18" height="14" fill="#1e293b"/>
+                        <text x="0" y="0.5" text-anchor="middle" fill="#facc15" font-size="7.5" font-weight="900" font-family="sans-serif">UHU</text>
+                        <!-- Molette du haut -->
+                        <rect x="-10" y="-28" width="20" height="7" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1.3"/>
+                    </g>
+                    <!-- Petits doigts tenant le haut du tube -->
+                    <ellipse cx="42" cy="18" rx="10" ry="6" transform="rotate(-15 42 18)" fill="#f1b48c" stroke="#c88a62" stroke-width="1"/>
+                </svg>`,
+
+            // Surligneur biseauté gris foncé/noir inclinant vers la droite traçant un trait bleu clair en bas-gauche
+            highlight: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Markiere / Highlight">
+                    <!-- Trait surligné bleu clair en bas à gauche -->
+                    <path d="M22 72 L62 72" stroke="#60a5fa" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+                    <path d="M25 72 L58 72" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Corps du surligneur incliné -->
+                    <g transform="translate(72, 42) rotate(26)">
+                        <!-- Capuchon/corps principal -->
+                        <rect x="-11" y="-26" width="22" height="38" rx="4" fill="#334155" stroke="#1e293b" stroke-width="2"/>
+                        <rect x="-7" y="-21" width="5" height="28" rx="2" fill="#64748b" opacity="0.55"/>
+                        <!-- Cône -->
+                        <polygon points="-11,12 11,12 6,22 -6,22" fill="#1e293b"/>
+                        <!-- Pointe biseautée bleue -->
+                        <polygon points="-5,22 5,22 3,29 -5,27" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1"/>
+                    </g>
+                </svg>`,
+
+            // Carré gris clair contenant un 2 bleu/foncé au-dessus d'une ligne pointillée
+            number: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Nummeriere / Number">
+                    <rect x="33" y="16" width="54" height="58" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+                    <text x="60" y="51" text-anchor="middle" fill="#1e3a8a" font-size="30" font-weight="800" font-family="sans-serif">2</text>
+                    <line x1="44" y1="62" x2="76" y2="62" stroke="#475569" stroke-width="2.2" stroke-dasharray="2.5 3" stroke-linecap="round"/>
+                </svg>`,
+
+            // Case carrée grise avec grande coche verte dépassant légèrement en haut à droite
+            tick: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Kreuze an / Tick">
+                    <rect x="33" y="19" width="52" height="52" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2.8"/>
+                    <path d="M40 46 L55 63 L92 14" fill="none" stroke="#22c55e" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+
+            // Mot "cookies" souligné + stylo rouge-brun incliné touchant la fin du trait
+            underline: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Unterstreiche / Underline">
+                    <text x="16" y="54" fill="#475569" font-size="16" font-weight="700" font-family="sans-serif">cookies</text>
+                    <line x1="16" y1="59" x2="77" y2="59" stroke="#334155" stroke-width="2.6" stroke-linecap="round"/>
+                    <!-- Stylo rouge-brun incliné -->
+                    <g transform="translate(89, 44) rotate(42)">
+                        <rect x="-4" y="-18" width="8" height="27" rx="2" fill="#991b1b" stroke="#7f1d1d" stroke-width="1.2"/>
+                        <polygon points="-4,9 4,9 0,18" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.2"/>
+                        <circle cx="0" cy="17.5" r="1.4" fill="#1e293b"/>
+                    </g>
+                </svg>`,
+
+            // Tableau 2x2 : en-têtes gris-bleu "a" | "b", bas blanc "cookies" | "b......." + stylo rouge
+            complete: `
+                <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-label="Ergänze / Complete">
+                    <!-- En-têtes bleu-gris -->
+                    <rect x="14" y="14" width="46" height="31" fill="#8da2be" stroke="#334155" stroke-width="2"/>
+                    <rect x="60" y="14" width="46" height="31" fill="#8da2be" stroke="#334155" stroke-width="2"/>
+                    <!-- Cellules blanches -->
+                    <rect x="14" y="45" width="46" height="31" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                    <rect x="60" y="45" width="46" height="31" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+                    <!-- Textes -->
+                    <text x="37" y="34" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="800" font-family="sans-serif">a</text>
+                    <text x="83" y="34" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="800" font-family="sans-serif">b</text>
+                    <text x="37" y="65" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700" font-family="sans-serif">cookies</text>
+                    <text x="66" y="65" fill="#334155" font-size="11.5" font-weight="700" font-family="sans-serif">b.......</text>
+                    <!-- Stylo rouge incliné écrivant dans la case bas-droite -->
+                    <g transform="translate(96, 47) rotate(42)">
+                        <rect x="-3.8" y="-17" width="7.6" height="25" rx="2" fill="#991b1b" stroke="#7f1d1d" stroke-width="1.2"/>
+                        <polygon points="-3.8,8 3.8,8 0,16" fill="#fef3c7" stroke="#7f1d1d" stroke-width="1.1"/>
+                        <circle cx="0" cy="15.5" r="1.3" fill="#1e293b"/>
+                    </g>
+                </svg>`
+        };
+
+        /**
+         * Rend le pictogramme fidèle d'une consigne.
+         * Si item.customImg est renseigné, charge l'image réelle avec repli automatique sur le SVG.
+         */
+        function renderPictogram(item) {
+            const svgMarkup = PICTO_SVGS[item.id] || '';
+            if (item.customImg) {
+                const safeAlt = escapeHtml(`${item.de} / ${item.en}`);
+                return `<img src="${escapeHtml(item.customImg)}" alt="${safeAlt}" data-fallback-id="${item.id}" onerror="handleImgFallback(this)">`;
+            }
+            return svgMarkup;
+        }
+
+        function handleImgFallback(imgEl) {
+            const id = imgEl.getAttribute('data-fallback-id');
+            if (PICTO_SVGS[id] && imgEl.parentNode) {
+                imgEl.outerHTML = PICTO_SVGS[id];
+            }
+        }
+
+        /* =========================================================
+           3. SYNTHÈSE VOCALE BILINGUE (DE & EN)
+        ========================================================== */
+        let voicesCache = [];
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            voicesCache = window.speechSynthesis.getVoices() || [];
+        }
+
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function getBestVoice(lang) {
+            if (!voicesCache.length && 'speechSynthesis' in window) {
+                voicesCache = window.speechSynthesis.getVoices() || [];
+            }
+            if (lang === 'de') {
+                const deList = voicesCache.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+                return deList.find(v => /google|anna|katja|petra|hedda|stefan|natural/i.test(v.name) && v.lang.toLowerCase() === 'de-de')
+                    || deList.find(v => v.lang.toLowerCase() === 'de-de')
+                    || deList[0] || null;
+            } else {
+                const enList = voicesCache.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+                return enList.find(v => /google|daniel|serena|martha|libby|ryan|natural/i.test(v.name) && v.lang.toLowerCase() === 'en-gb')
+                    || enList.find(v => v.lang.toLowerCase() === 'en-gb')
+                    || enList.find(v => v.lang.toLowerCase() === 'en-us')
+                    || enList[0] || null;
+            }
+        }
+
+        function cleanTextForSpeech(text, lang) {
+            if (lang === 'en') {
+                if (text === 'Copy / Write') return 'Copy, or write';
+                if (text === 'Look (at)') return 'Look at';
+            }
+            return text;
+        }
+
+        function speak(text, lang = 'de', rate = 0.95) {
+            if (!('speechSynthesis' in window) || !text) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(cleanTextForSpeech(text, lang));
+                utter.lang = lang === 'de' ? 'de-DE' : 'en-GB';
+                utter.rate = rate;
+                const voice = getBestVoice(lang);
+                if (voice) utter.voice = voice;
+                window.speechSynthesis.speak(utter);
+            } catch (err) {
+                console.warn('Synthèse vocale indisponible :', err);
+            }
+        }
+
+        function renderAudioRow(text, lang = 'de') {
+            const safe = escapeJs(text);
+            const flag = lang === 'de' ? '🇩🇪' : '🇬🇧';
+            return `
+                <div class="audio-row">
+                    <button type="button" class="btn-audio normal" onclick="speak('${safe}', '${lang}', 0.95)">
+                        <span>🔊</span>
+                        <span>Écouter ${flag}</span>
+                    </button>
+                    <button type="button" class="btn-audio slow" onclick="speak('${safe}', '${lang}', 0.68)">
+                        <span>🐢</span>
+                        <span>Lent</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        /* =========================================================
+           4. ÉTAT GLOBAL, SAUVEGARDE & UTILITAIRES
+        ========================================================== */
+        let savedScores = loadSavedScores();
+        let baseFontSize = 16;
+        let lastSubmitTimestamp = 0; // Empêche le double déclenchement de la touche Entrée
+
+        // Préférences de sous-modes persistantes pendant la session
+        const levelPrefs = {
+            lvl4Dir: 'en2de',        // 'en2de' | 'de2en' | 'mixed'
+            lvl4ShowImg: false,      // Toggle global d'indice image
+            lvl5Mode: 'blanks',      // 'blanks' | 'puzzle'
+            lvl6Mode: 'de',          // 'de' | 'bilingual'
+            lvl6Silent: false        // Mode Examen sans audio
+        };
+
+        // État de la manche active
+        let state = {
+            levelId: null,
+            queue: [],
+            retryQueue: [],
+            isRetryPhase: false,
+            isErrorPractice: false,  // Pratique ciblée post-contrôle blanc
+            index: 0,
+            current: null,
+            initialTotal: 12,
+            firstTryCorrect: 0,
+            answered: false,
+            // Niveau 4 spécifique
+            currentDir: 'en2de',
+            hintRevealed: false,
+            // Niveau 5 puzzle spécifique
+            placedTiles: [],
+            bankTiles: [],
+            // Niveau 6 contrôle blanc spécifique
+            examResults: []
+        };
+
+        function loadSavedScores() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function persistScore(levelId, pct) {
+            const prev = typeof savedScores[levelId] === 'number' ? savedScores[levelId] : -1;
+            if (pct > prev) {
+                savedScores[levelId] = pct;
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedScores));
+                } catch (e) { /* Ignore quota */ }
+            }
+        }
+
+        function adjustFontSize(delta) {
+            baseFontSize = Math.min(21, Math.max(13, baseFontSize + delta));
+            document.documentElement.style.setProperty('--base-size', baseFontSize + 'px');
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        function normalizeText(str) {
+            return String(str || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[!?.]+$/g, '')
+                .replace(/\s+/g, ' ');
+        }
+
+        function getGermanLabel(item) {
+            return item.displayDe || item.de;
+        }
+
+        function getDistractors(target, count = 3) {
+            return shuffle(INSTRUCTIONS.filter(it => it.id !== target.id)).slice(0, count);
+        }
+
+        /* =========================================================
+           5. NAVIGATION & ACCUEIL
+        ========================================================== */
+        function showView(viewId) {
+            ['view-home', 'view-game', 'view-results'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+
+            const homeBtn = document.getElementById('btn-home');
+            if (viewId === 'view-home') {
+                homeBtn.classList.add('hidden');
+            } else {
+                homeBtn.classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            renderHome();
+            showView('view-home');
+        }
+
+        function renderHome() {
+            let masteredCount = 0;
+            LEVELS_META.forEach(lvl => {
+                if (typeof savedScores[lvl.id] === 'number' && savedScores[lvl.id] >= 80) {
+                    masteredCount++;
+                }
+            });
+
+            document.getElementById('global-mastery-text').textContent = `${masteredCount} / 6 niveaux maîtrisés`;
+            document.getElementById('global-mastery-bar').style.width = `${Math.round((masteredCount / 6) * 100)}%`;
+
+            const grid = document.getElementById('levels-grid');
+            grid.innerHTML = LEVELS_META.map(lvl => {
+                const best = savedScores[lvl.id];
+                const isMastered = typeof best === 'number' && best >= 80;
+                const badgeHtml = isMastered
+                    ? `<span class="badge badge-success">Maîtrisé ✓</span>`
+                    : (typeof best === 'number'
+                        ? `<span class="badge badge-primary">Record : ${best} %</span>`
+                        : `<span class="badge badge-fr">À découvrir</span>`);
+
+                return `
+                    <button class="level-card ${isMastered ? 'mastered' : ''}" onclick="startLevel(${lvl.id})">
+                        <div>
+                            <div class="level-card-top">
+                                <div class="level-icon">${lvl.icon}</div>
+                                ${badgeHtml}
+                            </div>
+                            <div class="level-step">${lvl.step}</div>
+                            <div class="level-title">${lvl.title}</div>
+                            <p class="level-desc">${lvl.desc}</p>
+                        </div>
+                        <div class="level-footer">
+                            <span style="color:var(--text-muted);">
+                                ${typeof best === 'number' ? `Meilleur : ${best} %` : '12 consignes'}
+                            </span>
+                            <span class="level-cta">Commencer →</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        /* =========================================================
+           6. MODALES (FICHE MÉMO & RESET SCORES)
+        ========================================================== */
+        function openMemoModal() {
+            const grid = document.getElementById('memo-grid');
+            grid.innerHTML = INSTRUCTIONS.map(item => `
+                <div class="memo-item">
+                    <div class="memo-picto">${renderPictogram(item)}</div>
+                    <div class="memo-audio-btns">
+                        <button type="button" class="memo-speak-btn de" onclick="speak('${escapeJs(item.de)}', 'de', 0.92)">
+                            <span>🇩🇪 ${escapeHtml(getGermanLabel(item))}</span>
+                            <span>🔊</span>
+                        </button>
+                        <button type="button" class="memo-speak-btn en" onclick="speak('${escapeJs(item.en)}', 'en', 0.92)">
+                            <span>🇬🇧 ${escapeHtml(item.en)}</span>
+                            <span>🔊</span>
+                        </button>
+                    </div>
+                    <div class="memo-fr">${escapeHtml(item.fr)}</div>
+                    <div class="memo-tip">💡 ${escapeHtml(item.phoneticTip)}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('memo-modal').classList.remove('hidden');
+        }
+
+        function closeMemoModal() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('memo-modal').classList.add('hidden');
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetScores() {
+            savedScores = {};
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            closeResetModal();
+            renderHome();
+        }
+
+        /* =========================================================
+           7. MOTEUR COMMUN DES NIVEAUX (1 À 6)
+        ========================================================== */
+        function startLevel(levelId, customItems = null) {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            const meta = LEVELS_META.find(l => l.id === levelId);
+            const items = customItems ? shuffle(customItems) : shuffle(INSTRUCTIONS);
+
+            state = {
+                levelId: levelId,
+                queue: items,
+                retryQueue: [],
+                isRetryPhase: false,
+                isErrorPractice: !!customItems,
+                index: 0,
+                current: null,
+                initialTotal: items.length,
+                firstTryCorrect: 0,
+                answered: false,
+                currentDir: 'en2de',
+                hintRevealed: false,
+                placedTiles: [],
+                bankTiles: [],
+                examResults: []
+            };
+
+            document.getElementById('game-title').textContent = `${meta.icon} Niveau ${meta.id} — ${meta.title}`;
+            document.getElementById('game-subtitle').textContent = state.isErrorPractice
+                ? `Révision ciblée sur tes ${items.length} erreur(s)`
+                : meta.step;
+
+            renderModeBar();
+            showView('view-game');
+            renderQuestion();
+        }
+
+        function renderModeBar() {
+            const bar = document.getElementById('game-mode-bar');
+            const id = state.levelId;
+
+            if (id === 4) {
+                bar.classList.remove('hidden');
+                bar.innerHTML = `
+                    <button class="mode-pill ${levelPrefs.lvl4Dir === 'en2de' ? 'active' : ''}" onclick="setLvl4Dir('en2de')">🇬🇧 Anglais → 🇩🇪 Allemand</button>
+                    <button class="mode-pill ${levelPrefs.lvl4Dir === 'de2en' ? 'active' : ''}" onclick="setLvl4Dir('de2en')">🇩🇪 Allemand → 🇬🇧 Anglais</button>
+                    <button class="mode-pill ${levelPrefs.lvl4Dir === 'mixed' ? 'active' : ''}" onclick="setLvl4Dir('mixed')">🔀 Mixte</button>
+                    <label class="mode-toggle-label">
+                        <input type="checkbox" ${levelPrefs.lvl4ShowImg ? 'checked' : ''} onchange="toggleLvl4Img(this.checked)">
+                        <span>👁️ Indice image</span>
+                    </label>
+                `;
+            } else if (id === 5) {
+                bar.classList.remove('hidden');
+                bar.innerHTML = `
+                    <button class="mode-pill ${levelPrefs.lvl5Mode === 'blanks' ? 'active' : ''}" onclick="setLvl5Mode('blanks')">🔍 Lettres pièges</button>
+                    <button class="mode-pill ${levelPrefs.lvl5Mode === 'puzzle' ? 'active' : ''}" onclick="setLvl5Mode('puzzle')">🧩 Puzzle de syllabes</button>
+                `;
+            } else if (id === 6) {
+                bar.classList.remove('hidden');
+                bar.innerHTML = `
+                    <button class="mode-pill ${levelPrefs.lvl6Mode === 'de' ? 'active' : ''}" onclick="setLvl6Mode('de')">🇩🇪 Allemand seul (Standard)</button>
+                    <button class="mode-pill ${levelPrefs.lvl6Mode === 'bilingual' ? 'active' : ''}" onclick="setLvl6Mode('bilingual')">🇩🇪 + 🇬🇧 Mode Bilangue</button>
+                    <label class="mode-toggle-label">
+                        <input type="checkbox" ${levelPrefs.lvl6Silent ? 'checked' : ''} onchange="toggleLvl6Silent(this.checked)">
+                        <span>🔇 Mode Examen (sans audio)</span>
+                    </label>
+                `;
+            } else {
+                bar.classList.add('hidden');
+                bar.innerHTML = '';
+            }
+        }
+
+        function setLvl4Dir(dir) {
+            levelPrefs.lvl4Dir = dir;
+            startLevel(4);
+        }
+
+        function toggleLvl4Img(checked) {
+            levelPrefs.lvl4ShowImg = checked;
+            const box = document.getElementById('lvl4-hint-img-wrap');
+            const btn = document.getElementById('lvl4-hint-btn');
+            if (box && btn) {
+                if (checked || state.hintRevealed) {
+                    box.classList.remove('hidden');
+                    btn.classList.add('hidden');
+                } else {
+                    box.classList.add('hidden');
+                    btn.classList.remove('hidden');
+                }
+            }
+        }
+
+        function setLvl5Mode(mode) {
+            levelPrefs.lvl5Mode = mode;
+            startLevel(5);
+        }
+
+        function setLvl6Mode(mode) {
+            levelPrefs.lvl6Mode = mode;
+            startLevel(6, state.isErrorPractice ? state.queue : null);
+        }
+
+        function toggleLvl6Silent(checked) {
+            levelPrefs.lvl6Silent = checked;
+            const audioWrap = document.getElementById('lvl6-audio-wrap');
+            if (audioWrap) {
+                audioWrap.classList.toggle('hidden', checked);
+            }
+        }
+
+        function updateHUD() {
+            const totalPass = state.queue.length;
+            const currentNum = Math.min(state.index + 1, totalPass);
+            document.getElementById('hud-progress').textContent = `${currentNum} / ${totalPass}`;
+            document.getElementById('hud-score').textContent = `Score : ${state.firstTryCorrect} / ${state.initialTotal}`;
+
+            const pct = totalPass > 0 ? Math.round((state.index / totalPass) * 100) : 0;
+            document.getElementById('game-progress-bar').style.width = `${pct}%`;
+
+            const retryBanner = document.getElementById('retry-banner');
+            retryBanner.classList.toggle('hidden', !state.isRetryPhase);
+        }
+
+        function renderQuestion() {
+            // Fin de manche ?
+            if (state.index >= state.queue.length) {
+                // Les niveaux 1 à 5 lancent le rattrapage automatique ; le niveau 6 passe au rapport de contrôle
+                if (state.levelId !== 6 && state.retryQueue.length > 0) {
+                    state.queue = shuffle(state.retryQueue);
+                    state.retryQueue = [];
+                    state.index = 0;
+                    state.isRetryPhase = true;
+                } else {
+                    finishLevel();
+                    return;
+                }
+            }
+
+            state.current = state.queue[state.index];
+            state.answered = false;
+            state.hintRevealed = false;
+            document.getElementById('feedback-section').classList.add('hidden');
+
+            updateHUD();
+
+            switch (state.levelId) {
+                case 1: renderLevel1(); break;
+                case 2: renderLevel2(); break;
+                case 3: renderLevel3(); break;
+                case 4: renderLevel4(); break;
+                case 5: levelPrefs.lvl5Mode === 'blanks' ? renderLevel5Blanks() : renderLevel5Puzzle(); break;
+                case 6: renderLevel6(); break;
+            }
+        }
+
+        function showFeedback(isCorrect, htmlContent) {
+            state.answered = true;
+            lastSubmitTimestamp = Date.now();
+
+            if (isCorrect) {
+                if (!state.isRetryPhase) state.firstTryCorrect++;
+            } else if (state.levelId !== 6) {
+                state.retryQueue.push(state.current);
+            }
+
+            updateHUD();
+
+            const banner = document.getElementById('feedback-banner');
+            banner.className = `feedback-banner ${isCorrect ? 'ok' : 'ko'}`;
+            banner.innerHTML = htmlContent;
+
+            const btnNext = document.getElementById('btn-next');
+            const isLast = state.index === state.queue.length - 1;
+            if (isLast && state.levelId !== 6 && state.retryQueue.length > 0) {
+                btnNext.innerHTML = `<span>Passer au rattrapage des erreurs (${state.retryQueue.length})</span><span>🔄</span>`;
+            } else if (isLast) {
+                btnNext.innerHTML = state.levelId === 6
+                    ? `<span>Voir mon bulletin de contrôle</span><span>📊</span>`
+                    : `<span>Voir mon résultat</span><span>🏁</span>`;
+            } else {
+                btnNext.innerHTML = `<span>Question suivante</span><span>→</span>`;
+            }
+
+            document.getElementById('feedback-section').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            state.index++;
+            renderQuestion();
+        }
+
+        /* =========================================================
+           8. NIVEAU 1 — L'OREILLE EN CLASSE (Audio DE → Image)
+        ========================================================== */
+        function renderLevel1() {
+            const item = state.current;
+            const choices = shuffle([item, ...getDistractors(item, 3)]);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="prompt-box">
+                    <p class="prompt-instruction">Écoute la consigne en allemand et clique sur l'image qui correspond :</p>
+                    ${renderAudioRow(item.de, 'de')}
+                </div>
+                <div class="choices-grid-picto">
+                    ${choices.map(c => `
+                        <button type="button" class="choice-picto-btn" data-id="${c.id}" onclick="checkLevel1('${c.id}', this)">
+                            ${renderPictogram(c)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            setTimeout(() => speak(item.de, 'de', 0.95), 220);
+        }
+
+        function checkLevel1(chosenId, btnEl) {
+            if (state.answered) return;
+            const item = state.current;
+            const ok = chosenId === item.id;
+
+            document.querySelectorAll('.choice-picto-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.id === item.id) btn.classList.add('choice-correct');
+            });
+            if (!ok) btnEl.classList.add('choice-wrong', 'shake');
+
+            showFeedback(ok, `
+                <div class="feedback-title">${ok ? '✅ Super oreille !' : '❌ Pas celle-ci ! Regarde bien la bonne image :'}</div>
+                <div class="feedback-badges">
+                    <span class="badge badge-de">🇩🇪 ${escapeHtml(getGermanLabel(item))}</span>
+                    <span class="badge badge-en">🇬🇧 ${escapeHtml(item.en)}</span>
+                    <span class="badge badge-fr">🇫🇷 ${escapeHtml(item.fr)}</span>
+                </div>
+                <p style="font-size:0.84rem; margin-top:0.5rem;">💡 ${escapeHtml(item.phoneticTip)}</p>
+            `);
+        }
+
+        /* =========================================================
+           9. NIVEAU 2 — LE PERROQUET (Prononciation & Phonie-Graphie)
+        ========================================================== */
+        function renderLevel2() {
+            const item = state.current;
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="prompt-box">
+                    <div class="picto-frame">${renderPictogram(item)}</div>
+                    <span class="badge badge-fr" style="font-size:0.95rem; padding:0.35rem 0.9rem;">🇫🇷 ${escapeHtml(item.fr)}</span>
+                    <p class="prompt-instruction">1. Écoute • 2. Répète à voix haute • 3. Vérifie l'orthographe</p>
+                    ${renderAudioRow(item.de, 'de')}
+                </div>
+
+                <div id="lvl2-reveal-wrap" style="max-width:340px; margin:0 auto;">
+                    <button type="button" class="btn-primary-lg" onclick="revealLevel2()">
+                        <span>👁️</span>
+                        <span>Voir le mot</span>
+                    </button>
+                </div>
+
+                <div id="lvl2-revealed" class="hidden fade-up" style="display:flex; flex-direction:column; gap:0.85rem; text-align:center;">
+                    <div class="word-banner de" style="margin:0 auto;">
+                        🇩🇪 ${escapeHtml(getGermanLabel(item))}
+                    </div>
+                    <div>
+                        <span class="badge badge-en" style="font-size:0.92rem; padding:0.3rem 0.85rem;">🇬🇧 ${escapeHtml(item.en)}</span>
+                    </div>
+                    <div class="phonetic-box">
+                        <strong>💡 Astuce prononciation :</strong> ${escapeHtml(item.phoneticTip)}
+                    </div>
+                    <p style="font-size:0.9rem; font-weight:700; color:var(--text-muted); margin-top:0.25rem;">
+                        Comment as-tu prononcé ce mot ?
+                    </p>
+                    <div class="self-assess-grid">
+                        <button type="button" class="btn-assess-ok" onclick="assessLevel2(true)">
+                            ✅ Je l'ai bien prononcé
+                        </button>
+                        <button type="button" class="btn-assess-retry" onclick="assessLevel2(false)">
+                            🔄 À retravailler
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => speak(item.de, 'de', 0.92), 220);
+        }
+
+        function revealLevel2() {
+            document.getElementById('lvl2-reveal-wrap').classList.add('hidden');
+            document.getElementById('lvl2-revealed').classList.remove('hidden');
+        }
+
+        function assessLevel2(ok) {
+            if (state.answered) return;
+            state.answered = true;
+            if (ok) {
+                if (!state.isRetryPhase) state.firstTryCorrect++;
+            } else {
+                state.retryQueue.push(state.current);
+            }
+            nextQuestion();
+        }
+
+        /* =========================================================
+           10. NIVEAU 3 — L'ŒIL DU PROF (Lecture DE → Image)
+        ========================================================== */
+        function renderLevel3() {
+            const item = state.current;
+            const choices = shuffle([item, ...getDistractors(item, 3)]);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="prompt-box">
+                    <p class="prompt-instruction">Lis cette consigne allemande et choisis le bon pictogramme :</p>
+                    <div class="word-banner de">${escapeHtml(getGermanLabel(item))}</div>
+                </div>
+                <div class="choices-grid-picto">
+                    ${choices.map(c => `
+                        <button type="button" class="choice-picto-btn" data-id="${c.id}" onclick="checkLevel3('${c.id}', this)">
+                            ${renderPictogram(c)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkLevel3(chosenId, btnEl) {
+            if (state.answered) return;
+            const item = state.current;
+            const ok = chosenId === item.id;
+
+            document.querySelectorAll('.choice-picto-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.id === item.id) btn.classList.add('choice-correct');
+            });
+            if (!ok) btnEl.classList.add('choice-wrong', 'shake');
+
+            speak(item.de, 'de', 0.95);
+
+            showFeedback(ok, `
+                <div class="feedback-title">${ok ? '✅ Bien lu !' : '❌ Oups ! Voici la bonne correspondance :'}</div>
+                <div class="feedback-badges">
+                    <span class="badge badge-de">🇩🇪 ${escapeHtml(getGermanLabel(item))}</span>
+                    <span class="badge badge-en">🇬🇧 ${escapeHtml(item.en)}</span>
+                    <span class="badge badge-fr">🇫🇷 ${escapeHtml(item.fr)}</span>
+                </div>
+                <div style="margin-top:0.65rem;">${renderAudioRow(item.de, 'de')}</div>
+            `);
+        }
+
+        /* =========================================================
+           11. NIVEAU 4 — PONT BILANGUE DE ↔ EN
+        ========================================================== */
+        function renderLevel4() {
+            const item = state.current;
+            const choices = shuffle([item, ...getDistractors(item, 3)]);
+
+            let dir = levelPrefs.lvl4Dir;
+            if (dir === 'mixed') {
+                dir = Math.random() < 0.5 ? 'en2de' : 'de2en';
+            }
+            state.currentDir = dir;
+
+            const isEnToDe = dir === 'en2de';
+            const sourceLang = isEnToDe ? 'en' : 'de';
+            const sourceText = isEnToDe ? item.en : getGermanLabel(item);
+            const sourceSpoken = isEnToDe ? item.en : item.de;
+            const targetPrompt = isEnToDe
+                ? 'Trouve la consigne équivalente en <strong>allemand 🇩🇪</strong> :'
+                : 'Trouve la consigne équivalente en <strong>anglais 🇬🇧</strong> :';
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="prompt-box">
+                    <p class="prompt-instruction">${targetPrompt}</p>
+                    <div class="word-banner ${sourceLang}">
+                        ${isEnToDe ? '🇬🇧' : '🇩🇪'} ${escapeHtml(sourceText)}
+                    </div>
+                    ${renderAudioRow(sourceSpoken, sourceLang)}
+
+                    <div id="lvl4-hint-img-wrap" class="${levelPrefs.lvl4ShowImg ? '' : 'hidden'}">
+                        <div class="picto-frame" style="width:130px; height:96px; margin-top:0.25rem;">
+                            ${renderPictogram(item)}
+                        </div>
+                    </div>
+                    <button id="lvl4-hint-btn" type="button"
+                        class="btn-nav ${levelPrefs.lvl4ShowImg ? 'hidden' : ''}"
+                        onclick="revealLvl4Hint()">
+                        <span>💡</span>
+                        <span>Voir l'indice image</span>
+                    </button>
+                </div>
+
+                <div class="choices-grid-text">
+                    ${choices.map(c => {
+                        const label = isEnToDe ? getGermanLabel(c) : c.en;
+                        return `
+                            <button type="button" class="choice-text-btn" data-id="${c.id}" onclick="checkLevel4('${c.id}', this)">
+                                ${isEnToDe ? '🇩🇪' : '🇬🇧'} ${escapeHtml(label)}
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function revealLvl4Hint() {
+            state.hintRevealed = true;
+            const wrap = document.getElementById('lvl4-hint-img-wrap');
+            const btn = document.getElementById('lvl4-hint-btn');
+            if (wrap) wrap.classList.remove('hidden');
+            if (btn) btn.classList.add('hidden');
+        }
+
+        function checkLevel4(chosenId, btnEl) {
+            if (state.answered) return;
+            const item = state.current;
+            const ok = chosenId === item.id;
+            const targetLang = state.currentDir === 'en2de' ? 'de' : 'en';
+            const targetSpoken = targetLang === 'de' ? item.de : item.en;
+
+            document.querySelectorAll('.choice-text-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.id === item.id) btn.classList.add('choice-correct');
+            });
+            if (!ok) btnEl.classList.add('choice-wrong', 'shake');
+
+            speak(targetSpoken, targetLang, 0.95);
+
+            showFeedback(ok, `
+                <div class="feedback-title">${ok ? '✅ Super pont bilangue !' : '❌ Attention au lien entre les deux langues :'}</div>
+                <div class="feedback-badges">
+                    <span class="badge badge-en">🇬🇧 ${escapeHtml(item.en)}</span>
+                    <span style="font-weight:800;">↔</span>
+                    <span class="badge badge-de">🇩🇪 ${escapeHtml(getGermanLabel(item))}</span>
+                    <span class="badge badge-fr">🇫🇷 ${escapeHtml(item.fr)}</span>
+                </div>
+            `);
+        }
+
+        /* =========================================================
+           12. NIVEAU 5 — ATELIER ORTHOGRAPHE (Lettres pièges & Puzzle)
+        ========================================================== */
+        function renderUmlautBar(targetInputId) {
+            const chars = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
+            return `
+                <div class="umlaut-bar">
+                    <span class="umlaut-label">Clavier allemand :</span>
+                    ${chars.map(ch => `
+                        <button type="button" class="umlaut-btn" onmousedown="event.preventDefault()" onclick="insertGermanChar('${targetInputId}', '${ch}')">${ch}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function insertGermanChar(inputId, ch) {
+            const inp = document.getElementById(inputId);
+            if (!inp || inp.disabled) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + ch + inp.value.slice(end);
+            inp.focus();
+            inp.setSelectionRange(start + ch.length, start + ch.length);
+        }
+
+        // --- Sous-mode 5A : Lettres pièges ---
+        function renderLevel5Blanks() {
+            const item = state.current;
+            const b = item.blanks;
+            const widthRem = Math.max(3.6, b.answer.length * 1.55 + 1.4);
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="prompt-box">
+                    <div class="picto-frame">${renderPictogram(item)}</div>
+                    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; justify-content:center;">
+                        <span class="badge badge-en">🇬🇧 ${escapeHtml(item.en)}</span>
+                        <span class="badge badge-fr">🇫🇷 ${escapeHtml(item.fr)}</span>
+                    </div>
+                    ${renderAudioRow(item.de, 'de')}
+                </div>
+
+                <form id="lvl5-blanks-form" onsubmit="event.preventDefault(); checkLevel5Blanks();">
+                    <div class="blank-display">
+                        ${b.before ? `<span>${escapeHtml(b.before)}</span>` : ''}
+                        <input id="lvl5-blank-input" class="blank-input" style="width:${widthRem}rem;"
+                            type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                            maxlength="${b.answer.length + 3}" aria-label="Complète les lettres manquantes">
+                        ${b.after ? `<span>${escapeHtml(b.after)}</span>` : ''}
+                    </div>
+                    <p style="text-align:center; font-size:0.86rem; color:var(--de-dark); font-weight:700; margin-top:0.65rem;">
+                        💡 Indice : ${escapeHtml(b.hint)}
+                    </p>
+                    ${renderUmlautBar('lvl5-blank-input')}
+                    <button id="lvl5-submit-btn" type="submit" class="btn-primary-lg">
+                        Vérifier l'orthographe
+                    </button>
+                </form>
+            `;
+
+            setTimeout(() => {
+                const inp = document.getElementById('lvl5-blank-input');
+                if (inp) inp.focus();
+                speak(item.de, 'de', 0.92);
+            }, 220);
+        }
+
+        function checkLevel5Blanks() {
+            if (state.answered) return;
+            const inp = document.getElementById('lvl5-blank-input');
+            const val = inp.value.trim();
+            if (!val) {
+                inp.focus();
+                return;
+            }
+
+            const item = state.current;
+            const ok = val.toLowerCase() === item.blanks.answer.toLowerCase();
+
+            inp.disabled = true;
+            document.getElementById('lvl5-submit-btn').classList.add('hidden');
+            inp.classList.add(ok ? 'choice-correct' : 'choice-wrong');
+            if (!ok) inp.classList.add('shake');
+
+            showFeedback(ok, `
+                <div class="feedback-title">${ok ? '✅ Piège déjoué !' : '❌ Regarde bien les lettres pièges :'}</div>
+                <p style="font-size:1.1rem; font-weight:800;">
+                    ${escapeHtml(item.blanks.before)}<span style="background:#fde68a; padding:0.05rem 0.3rem; border-radius:6px; color:#92400e;">${escapeHtml(item.blanks.answer)}</span>${escapeHtml(item.blanks.after)}
+                </p>
+                <p style="font-size:0.84rem; margin-top:0.45rem;">💡 ${escapeHtml(item.phoneticTip)}</p>
+            `);
+        }
+
+        // --- Sous-mode 5B : Puzzle de syllabes ---
+        function renderLevel5Puzzle() {
+            const item = state.current;
+            state.placedTiles = [];
+            let bank = shuffle(item.tiles.map((text, idx) => ({ text, uid: idx })));
+            if (item.tiles.length > 1 && bank.every((t, i) => t.text === item.tiles[i])) {
+                bank.reverse();
+            }
+            state.bankTiles = bank;
+
+            drawLevel5Puzzle();
+            setTimeout(() => speak(item.de, 'de', 0.92), 220);
+        }
+
+        function drawLevel5Puzzle() {
+            const item = state.current;
+            const placedHtml = state.placedTiles.length === 0
+                ? `<span style="color:var(--text-muted); font-size:0.9rem; font-style:italic;">Clique sur les étiquettes dans l'ordre pour reconstituer le mot...</span>`
+                : state.placedTiles.map((t, pos) => {
+                    const extraGap = pos > 0 && SEPARABLE_PARTICLES.has(t.text) ? 'particle-gap' : '';
+                    return `
+                        <button type="button" class="tile-btn placed ${extraGap}" onclick="unpickTile(${pos})" ${state.answered ? 'disabled' : ''}>
+                            ${escapeHtml(t.text)}
+                        </button>
+                    `;
+                }).join('');
+
+            const bankHtml = state.bankTiles.map((t, pos) => `
+                <button type="button" class="tile-btn bank" onclick="pickTile(${pos})" ${state.answered ? 'disabled' : ''}>
+                    ${escapeHtml(t.text)}
+                </button>
+            `).join('');
+
+            const ready = state.bankTiles.length === 0 && !state.answered;
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="prompt-box">
+                    <div class="picto-frame">${renderPictogram(item)}</div>
+                    <div style="display:flex; gap:0.45rem; flex-wrap:wrap; justify-content:center;">
+                        <span class="badge badge-en">🇬🇧 ${escapeHtml(item.en)}</span>
+                        <span class="badge badge-fr">🇫🇷 ${escapeHtml(item.fr)}</span>
+                    </div>
+                    ${renderAudioRow(item.de, 'de')}
+                </div>
+
+                <div class="puzzle-dropzone">${placedHtml}</div>
+                <div class="puzzle-bank">${bankHtml}</div>
+
+                <p style="text-align:center; font-size:0.84rem; color:var(--text-muted); margin-bottom:0.9rem;">
+                    💡 ${escapeHtml(item.phoneticTip)}
+                </p>
+
+                ${!state.answered ? `
+                    <button id="lvl5-puzzle-submit" type="button" class="btn-primary-lg" onclick="checkLevel5Puzzle()" ${ready ? '' : 'disabled'}>
+                        Valider mon mot
+                    </button>
+                ` : ''}
+            `;
+        }
+
+        function pickTile(pos) {
+            if (state.answered) return;
+            const [tok] = state.bankTiles.splice(pos, 1);
+            state.placedTiles.push(tok);
+            drawLevel5Puzzle();
+        }
+
+        function unpickTile(pos) {
+            if (state.answered) return;
+            const [tok] = state.placedTiles.splice(pos, 1);
+            state.bankTiles.push(tok);
+            drawLevel5Puzzle();
+        }
+
+        function checkLevel5Puzzle() {
+            if (state.answered || state.bankTiles.length > 0) return;
+            const item = state.current;
+            const built = state.placedTiles.map(t => t.text).join('|');
+            const expected = item.tiles.join('|');
+            const ok = built === expected;
+
+            drawLevel5Puzzle();
+
+            showFeedback(ok, `
+                <div class="feedback-title">${ok ? '✅ Parfaitement reconstruit !' : '❌ Ce n\'est pas encore le bon ordre :'}</div>
+                <p style="font-size:1.15rem; font-weight:800;">🇩🇪 ${escapeHtml(item.de)}</p>
+                <p style="font-size:0.84rem; margin-top:0.35rem;">💡 ${escapeHtml(item.phoneticTip)}</p>
+            `);
+        }
+
+        /* =========================================================
+           13. NIVEAU 6 — CONTRÔLE BLANC : LA FICHE VIERGE !
+        ========================================================== */
+        function renderLevel6() {
+            const item = state.current;
+            const isBilingual = levelPrefs.lvl6Mode === 'bilingual';
+
+            document.getElementById('game-stage').innerHTML = `
+                <div class="prompt-box">
+                    <p class="prompt-instruction">
+                        ${isBilingual
+                            ? 'Écris la consigne en <strong>allemand 🇩🇪</strong> ET en <strong>anglais 🇬🇧</strong> :'
+                            : 'Comme sur la fiche vierge du contrôle, écris cette consigne en <strong>allemand 🇩🇪</strong> :'}
+                    </p>
+                    <div class="picto-frame">${renderPictogram(item)}</div>
+                    <div id="lvl6-audio-wrap" class="${levelPrefs.lvl6Silent ? 'hidden' : ''}">
+                        ${renderAudioRow(item.de, 'de')}
+                    </div>
+                </div>
+
+                <form id="lvl6-form" class="exam-fields" onsubmit="event.preventDefault(); checkLevel6();">
+                    <div class="field-group">
+                        <label for="exam-de-input">
+                            <span class="badge badge-de">🇩🇪 Allemand</span>
+                        </label>
+                        <input id="exam-de-input" class="text-input" type="text"
+                            placeholder="Écris la consigne en allemand..."
+                            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                    </div>
+
+                    ${renderUmlautBar('exam-de-input')}
+
+                    ${isBilingual ? `
+                        <div class="field-group">
+                            <label for="exam-en-input">
+                                <span class="badge badge-en">🇬🇧 Anglais</span>
+                            </label>
+                            <input id="exam-en-input" class="text-input" type="text"
+                                placeholder="Écris la consigne en anglais..."
+                                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                        </div>
+                    ` : ''}
+
+                    <button id="lvl6-submit-btn" type="submit" class="btn-primary-lg" style="margin-top:0.35rem;">
+                        Valider ma réponse
+                    </button>
+                </form>
+            `;
+
+            // Gestion fluide de la touche Entrée entre les 2 champs en mode bilangue
+            const deInp = document.getElementById('exam-de-input');
+            const enInp = document.getElementById('exam-en-input');
+
+            if (deInp && enInp) {
+                deInp.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !state.answered && enInp.value.trim() === '') {
+                        e.preventDefault();
+                        enInp.focus();
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                if (deInp) deInp.focus();
+                if (!levelPrefs.lvl6Silent) {
+                    speak(item.de, 'de', 0.92);
+                }
+            }, 220);
+        }
+
+        function checkLevel6() {
+            if (state.answered) return;
+            const item = state.current;
+            const isBilingual = levelPrefs.lvl6Mode === 'bilingual';
+
+            const deInp = document.getElementById('exam-de-input');
+            const enInp = document.getElementById('exam-en-input');
+
+            const userDeRaw = deInp.value.trim();
+            const userEnRaw = isBilingual ? enInp.value.trim() : '';
+
+            if (!userDeRaw) {
+                deInp.focus();
+                return;
+            }
+            if (isBilingual && !userEnRaw) {
+                enInp.focus();
+                return;
+            }
+
+            const deOk = item.acceptedDe.includes(normalizeText(userDeRaw));
+            const enOk = isBilingual ? item.acceptedEn.includes(normalizeText(userEnRaw)) : true;
+            const overallOk = deOk && enOk;
+
+            deInp.disabled = true;
+            deInp.classList.add(deOk ? 'choice-correct' : 'choice-wrong');
+            if (!deOk) deInp.classList.add('shake');
+
+            if (isBilingual && enInp) {
+                enInp.disabled = true;
+                enInp.classList.add(enOk ? 'choice-correct' : 'choice-wrong');
+                if (!enOk) enInp.classList.add('shake');
+            }
+
+            document.getElementById('lvl6-submit-btn').classList.add('hidden');
+
+            // Enregistrement détaillé pour le bulletin final
+            state.examResults.push({
+                item,
+                userDe: userDeRaw,
+                userEn: userEnRaw,
+                deOk,
+                enOk,
+                overallOk,
+                isBilingual
+            });
+
+            if (!levelPrefs.lvl6Silent) {
+                speak(item.de, 'de', 0.95);
+            }
+
+            showFeedback(overallOk, `
+                <div class="feedback-title">${overallOk ? '✅ Exact !' : '❌ Correction à bien mémoriser :'}</div>
+                <div class="feedback-badges">
+                    <span class="badge badge-de">🇩🇪 ${escapeHtml(getGermanLabel(item))}</span>
+                    <span class="badge badge-en">🇬🇧 ${escapeHtml(item.en)}</span>
+                    <span class="badge badge-fr">🇫🇷 ${escapeHtml(item.fr)}</span>
+                </div>
+                ${!deOk ? `<p style="font-size:0.84rem; margin-top:0.45rem;">💡 ${escapeHtml(item.phoneticTip)}</p>` : ''}
+            `);
+        }
+
+        /* =========================================================
+           14. BILAN DE FIN DE NIVEAU & RAPPORT CONTRÔLE BLANC
+        ========================================================== */
+        function finishLevel() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('game-progress-bar').style.width = '100%';
+
+            const total = state.initialTotal;
+            const score = state.firstTryCorrect;
+            const pct = Math.round((score / total) * 100);
+            const meta = LEVELS_META.find(l => l.id === state.levelId);
+
+            // Sauvegarde uniquement sur une session complète de 12 items
+            if (!state.isErrorPractice) {
+                persistScore(state.levelId, pct);
+            }
+
+            document.getElementById('results-title').textContent = state.levelId === 6
+                ? (state.isErrorPractice ? 'Révision des erreurs terminée !' : 'Bulletin du Contrôle Blanc')
+                : 'Niveau terminé !';
+            document.getElementById('results-subtitle').textContent = `${meta.icon} Niveau ${meta.id} — ${meta.title}`;
+            document.getElementById('results-fraction').textContent = `${score} / ${total}`;
+            document.getElementById('results-percent').textContent = `${pct} %`;
+
+            // Affichage note /20 pour le Contrôle Blanc (Niveau 6)
+            const gradeDiv = document.getElementById('results-grade-divider');
+            const gradeBox = document.getElementById('results-grade-box');
+            if (state.levelId === 6) {
+                const raw20 = (score / total) * 20;
+                const roundedHalf = Math.round(raw20 * 2) / 2;
+                const formatted20 = String(roundedHalf).replace('.', ',');
+                document.getElementById('results-grade20').textContent = `${formatted20} / 20`;
+                gradeDiv.classList.remove('hidden');
+                gradeBox.classList.remove('hidden');
+            } else {
+                gradeDiv.classList.add('hidden');
+                gradeBox.classList.add('hidden');
+            }
+
+            const masteryEl = document.getElementById('results-mastery-pill');
+            const emojiEl = document.getElementById('results-emoji');
+            const commentEl = document.getElementById('results-comment');
+
+            if (pct === 100) {
+                emojiEl.textContent = '🏆';
+                masteryEl.innerHTML = `<span class="badge badge-success" style="font-size:0.9rem; padding:0.35rem 0.9rem;">✓ Niveau maîtrisé (Sans-faute !)</span>`;
+                commentEl.textContent = 'Wunderbar & Brilliant, Tymofii ! 100 % au premier essai, tu es totalement prêt !';
+            } else if (pct >= 80) {
+                emojiEl.textContent = '🌟';
+                masteryEl.innerHTML = `<span class="badge badge-success" style="font-size:0.9rem; padding:0.35rem 0.9rem;">✓ Niveau maîtrisé !</span>`;
+                commentEl.textContent = 'Sehr gut ! Excellent score, tu peux passer sereinement au niveau suivant.';
+            } else if (pct >= 50) {
+                emojiEl.textContent = '👍';
+                masteryEl.innerHTML = `<span class="badge badge-de" style="font-size:0.85rem;">Encore un petit effort pour atteindre 80 %</span>`;
+                commentEl.textContent = 'Bon travail ! Refais une partie ou révise tes erreurs pour décrocher le badge Maîtrisé.';
+            } else {
+                emojiEl.textContent = '💪';
+                masteryEl.innerHTML = `<span class="badge badge-fr" style="font-size:0.85rem;">Entraînement en cours</span>`;
+                commentEl.textContent = 'Courage Tymofii ! Jette un œil à la Fiche Mémo interactive puis relance une série.';
+            }
+
+            // Boutons d'action de fin
+            const actionsBox = document.getElementById('results-actions');
+            const missedExamItems = state.levelId === 6
+                ? state.examResults.filter(r => !r.overallOk).map(r => r.item)
+                : [];
+
+            let buttonsHtml = '';
+            if (state.levelId === 6 && missedExamItems.length > 0) {
+                buttonsHtml += `
+                    <button class="btn-primary-lg" style="background:var(--de-color);" onclick="practiceExamErrors()">
+                        <span>🎯</span>
+                        <span>Réviser mes erreurs (${missedExamItems.length})</span>
+                    </button>
+                `;
+            }
+            buttonsHtml += `
+                <button class="btn-secondary-lg" onclick="startLevel(${state.levelId})">
+                    <span>🔄</span>
+                    <span>Rejouer les 12 consignes</span>
+                </button>
+            `;
+            if (state.levelId < 6) {
+                buttonsHtml += `
+                    <button class="btn-primary-lg" onclick="startLevel(${state.levelId + 1})">
+                        <span>Niveau ${state.levelId + 1}</span>
+                        <span>→</span>
+                    </button>
+                `;
+            }
+            buttonsHtml += `
+                <button class="btn-secondary-lg" onclick="goHome()">
+                    <span>🏠</span>
+                    <span>Tableau de bord</span>
+                </button>
+            `;
+            actionsBox.innerHTML = buttonsHtml;
+
+            // Rapport détaillé du Contrôle Blanc
+            const reportContainer = document.getElementById('exam-report-container');
+            if (state.levelId === 6 && state.examResults.length > 0) {
+                const showEn = state.examResults.some(r => r.isBilingual);
+                reportContainer.classList.remove('hidden');
+                reportContainer.innerHTML = `
+                    <h3 style="text-align:left; font-size:1.05rem; font-weight:800; margin-top:1.75rem; margin-bottom:0.65rem;">
+                        📋 Détail de ta copie (${state.examResults.length} consignes)
+                    </h3>
+                    <div class="report-table-wrap">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Ta réponse 🇩🇪</th>
+                                    <th>Attendu 🇩🇪</th>
+                                    ${showEn ? '<th>Ta réponse 🇬🇧</th><th>Attendu 🇬🇧</th>' : ''}
+                                    <th style="text-align:center;">Bilan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.examResults.map(r => `
+                                    <tr>
+                                        <td class="mini-svg-cell">${renderPictogram(r.item)}</td>
+                                        <td>
+                                            <span class="${r.deOk ? 'ans-ok' : 'ans-ko'}">${escapeHtml(r.userDe)}</span>
+                                        </td>
+                                        <td><strong>${escapeHtml(getGermanLabel(r.item))}</strong></td>
+                                        ${showEn ? `
+                                            <td><span class="${r.enOk ? 'ans-ok' : 'ans-ko'}">${escapeHtml(r.userEn)}</span></td>
+                                            <td><strong>${escapeHtml(r.item.en)}</strong></td>
+                                        ` : ''}
+                                        <td style="text-align:center; font-size:1.15rem;">
+                                            ${r.overallOk ? '✅' : '❌'}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                reportContainer.classList.add('hidden');
+                reportContainer.innerHTML = '';
+            }
+
+            showView('view-results');
+        }
+
+        function practiceExamErrors() {
+            const missed = state.examResults.filter(r => !r.overallOk).map(r => r.item);
+            if (missed.length > 0) {
+                startLevel(6, missed);
+            }
+        }
+
+        /* =========================================================
+           15. RACCOURCIS CLAVIER (Entrée & Échap)
+        ========================================================== */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMemoModal();
+                closeResetModal();
+                return;
+            }
+
+            if (e.key === 'Enter') {
+                // Évite de valider ET passer à la question suivante sur la même pression
+                if (Date.now() - lastSubmitTimestamp < 250) return;
+
+                const gameVisible = !document.getElementById('view-game').classList.contains('hidden');
+                if (!gameVisible) return;
+
+                // Si la question est déjà corrigée → avancer à la suivante
+                if (state.answered) {
+                    const fb = document.getElementById('feedback-section');
+                    if (fb && !fb.classList.contains('hidden')) {
+                        e.preventDefault();
+                        nextQuestion();
+                    }
+                    return;
+                }
+
+                // Niveau 5 Puzzle : Entrée valide si toutes les tuiles sont placées
+                if (state.levelId === 5 && levelPrefs.lvl5Mode === 'puzzle' && state.bankTiles.length === 0) {
+                    e.preventDefault();
+                    checkLevel5Puzzle();
+                }
+            }
+        });
+
+        /* =========================================================
+           16. INITIALISATION
+        ========================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderHome();
+            showView('view-home');
+        });
+    </script>
+</body>
+</html>
